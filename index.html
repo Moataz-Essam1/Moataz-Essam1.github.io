@@ -51,6 +51,28 @@ input,textarea{font-family:inherit}
 .switch-line{text-align:center;font-size:13px;color:var(--dim);margin-top:14px}
 .switch-line button{color:var(--acc);font-weight:700;font-size:13px}
 .btn-out{background:#2a1a22!important;color:#ff8098!important;box-shadow:none!important;margin-top:10px!important}
+.bub.voice{display:flex;align-items:center;gap:10px;min-width:150px}
+.bub.voice .play{width:34px;height:34px;border-radius:50%;background:#ffffff26;display:grid;place-items:center;font-size:14px;flex:none}
+.wave{display:flex;align-items:center;gap:2px;height:22px}
+.wave i{display:block;width:3px;border-radius:2px;background:#ffffffa8}
+.msg.you .wave i{background:#8b8ba3}
+.dur{font-size:11px;opacity:.75;margin-inline-start:6px}
+.bub.img{padding:4px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+.bub.img img{display:block;max-width:100%;max-height:280px;border-radius:14px}
+.who{font-size:11px;color:var(--acc);margin-bottom:3px;padding-inline-start:4px}
+.rec-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0}
+.rec-btn{width:88px;height:88px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-size:34px;box-shadow:var(--glow)}
+.rec-btn.on{background:#ff3d6e;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.rec-time{font-size:20px;font-variant-numeric:tabular-nums}
+.gpick{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:14px}
+.gpick.on{background:#5b8cff26}
+.gpick .avatar{width:38px;height:38px;font-size:19px}
+.gpick b{font-size:14px;font-weight:600}
+.gpick span{font-size:12px;color:var(--dim)}
+.gpick .tick{margin-inline-start:auto;font-size:16px;color:var(--acc)}
+.imgview{position:fixed;inset:0;background:#000e;z-index:95;display:grid;place-items:center;padding:14px}
+.imgview img{max-width:100%;max-height:90vh;border-radius:14px}
 @media (max-width:430px){
   #onboard{padding:12px}
   .ob-box{padding:20px 16px;border-radius:22px}
@@ -225,6 +247,7 @@ body.tickle{animation:shake .25s 2}
   <div class="h-top">
     <div class="avatar" id="h-av"><span id="h-av-e">🙂</span></div>
     <div class="h-id"><b id="h-name">—</b><span id="h-user">@—</span></div>
+    <button class="icon-btn" id="h-group" title="مجموعة جديدة">👥</button>
     <button class="icon-btn" id="h-link" title="لينك الدعوة">🔗</button>
     <button class="icon-btn" id="h-gear" title="الإعدادات">⚙️</button>
   </div>
@@ -297,7 +320,7 @@ const ACTIONS = [
 const S = {
   me: null, myName: '', myAv: '🙂', myTheme: 'night',
   unames: {}, users: {}, inbox: {},
-  cur: null, curUser: null, curRefs: [],
+  cur: null, curUser: null, curRefs: [], curType: 'dm', gName: '', gMembers: {},
   lastRead: JSON.parse(localStorage.getItem('mx_read') || '{}'),
   secretMode: false, titleTimer: null, lastSender: null
 };
@@ -496,12 +519,14 @@ function renderHome(filter) {
     html += '<div class="empty"><span class="big">💬</span>لسه مفيش محادثات.<br>دوّر على يوزر صاحبك فوق، أو ابعتله اللينك.</div>';
   }
   items.forEach(it => {
-    const pr = S.users[it.v.o] || { n: it.v.o, a: '🙂' };
+    const isG = !!it.v.g;
+    const pr = isG ? { n: it.v.gn || 'مجموعة', a: '👥' } : (S.users[it.v.o] || { n: it.v.o, a: '🙂' });
     const unread = (it.v.t || 0) > (S.lastRead[it.cid] || 0) && it.v.f !== S.me;
-    html += '<div class="row" data-uid="' + it.v.o + '">' +
+    const who = isG && it.v.f && it.v.f !== S.me ? ((S.users[it.v.f] || {}).n || '') + ': ' : '';
+    html += '<div class="row" data-uid="' + (isG ? '' : it.v.o) + '" data-gid="' + (isG ? it.v.g : '') + '">' +
       '<div class="avatar">' + esc(pr.a || '🙂') + '</div>' +
       '<div class="row-mid"><b>' + esc(pr.n || 'مستخدم') + '</b>' +
-      '<p>' + esc(it.v.x || '') + '</p></div>' +
+      '<p>' + esc(who) + esc(it.v.x || '') + '</p></div>' +
       '<div class="row-end">' + (unread ? '<span class="dot-new"></span>' : '') +
       '<time>' + relTime(it.v.t) + '</time></div></div>';
   });
@@ -532,9 +557,11 @@ async function loadHome() {
   $('h-search').addEventListener('input', e => renderHome(e.target.value));
   $('h-list').addEventListener('click', e => {
     const r = e.target.closest('.row'); if (!r) return;
-    openChat(r.dataset.uid);
+    if (r.dataset.gid) openGroup(r.dataset.gid, (S.inbox[r.dataset.gid] || {}).gn || 'مجموعة');
+    else openChat(r.dataset.uid);
   });
   $('h-gear').addEventListener('click', openProfile);
+  $('h-group').addEventListener('click', openNewGroup);
   $('h-link').addEventListener('click', shareLink);
 }
 
@@ -558,6 +585,7 @@ function track(r, ev, cb) { r.on(ev, cb); S.curRefs.push([r, ev, cb]); }
 async function openChat(uid) {
   if (!uid || uid === S.me) return;
   S.curUser = await getUser(uid);
+  S.curType = 'dm'; S.gName = ''; S.gMembers = {};
   S.cur = chatId(S.me, uid);
   S.msgs = {}; S.reacts = {}; S.lastSender = null;
   $('c-name').textContent = S.curUser.n || uid;
@@ -621,12 +649,31 @@ function rerenderMsg(mid) {
 }
 function scrollBottom() { const b = $('c-msgs'); b.scrollTop = b.scrollHeight; }
 
+function fmtDur(sec) {
+  const s = Math.max(0, Math.round(sec || 0));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+function whoLabel(m) {
+  if (S.curType !== 'group' || m.f === S.me) return '';
+  const p = S.users[m.f];
+  return '<div class="who">' + esc((p && (p.n || p.u)) || '') + '</div>';
+}
 function bubbleHTML(mid, m) {
   const t = '<div class="t">' + timeOf(m.t) + '</div>';
-  if (m.k === 'st') return '<div class="bub big">' + esc(m.x) + '</div>';
+  if (m.k === 'voice') {
+    const d = m.x || {};
+    let bars = '';
+    for (let i = 0; i < 14; i++) bars += '<i style="height:' + (6 + Math.floor(Math.random() * 16)) + 'px"></i>';
+    return whoLabel(m) + '<div class="bub voice"><button class="play" data-voice="1">▶</button><span class="wave">' + bars + '</span><span class="dur">' + fmtDur(d.dur) + '</span>' + t + '</div>';
+  }
+  if (m.k === 'img') {
+    const d = m.x || {};
+    return whoLabel(m) + '<div class="bub img"><img src="' + d.d + '" data-img="1" alt=""></div>' + t;
+  }
+  if (m.k === 'st') return whoLabel(m) + '<div class="bub big">' + esc(m.x) + '</div>';
   if (m.k === 'act') {
     const a = ACTIONS.find(x => x.id === m.x) || { e: '✨', n: m.x };
-    return '<div class="card"><h5>أكشن ' + esc(a.n) + '</h5><div style="font-size:34px;text-align:center">' + a.e + '</div>' +
+    return whoLabel(m) + '<div class="card"><h5>أكشن ' + esc(a.n) + '</h5><div style="font-size:34px;text-align:center">' + a.e + '</div>' +
       '<button class="mini" data-fx="' + esc(m.x) + '">شغّله تاني</button>' + t + '</div>';
   }
   if (m.k === 'rps') {
@@ -650,10 +697,27 @@ function bubbleHTML(mid, m) {
     }
     return '<div class="card"><h5>⏳ رسالة اتفتحت</h5><div>' + esc(d.x || '') + '</div>' + t + '</div>';
   }
-  return '<div class="bub">' + esc(m.x) + t + '</div>';
+  return whoLabel(m) + '<div class="bub">' + esc(m.x) + t + '</div>';
 }
 
 function bindMsg(wrap, mid, m) {
+  const vbtn = wrap.querySelector('[data-voice]');
+  if (vbtn) vbtn.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const a = new Audio(m.x.d);
+    vbtn.textContent = '⏸';
+    a.onended = () => { vbtn.textContent = '▶'; };
+    a.play().catch(() => { vbtn.textContent = '▶'; toast('مش عارف يشغل الصوت'); });
+  });
+  const img = wrap.querySelector('[data-img]');
+  if (img) img.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const ov = document.createElement('div');
+    ov.className = 'imgview';
+    ov.innerHTML = '<img src="' + m.x.d + '" alt="">';
+    ov.addEventListener('click', () => ov.remove());
+    document.body.appendChild(ov);
+  });
   const fxBtn = wrap.querySelector('[data-fx]');
   if (fxBtn) fxBtn.addEventListener('click', ev => { ev.stopPropagation(); playFx(fxBtn.dataset.fx); });
   const openBtn = wrap.querySelector('[data-open]');
@@ -711,11 +775,20 @@ async function sendMsg(kind, x) {
   else if (kind === 'secret') prev = '🔒 رسالة سرية';
   else if (kind === 'cap') prev = '⏳ رسالة مقفولة';
   else if (kind === 'rps') prev = '🎮 لعبة';
+  else if (kind === 'voice') prev = '🎤 رسالة صوتية';
+  else if (kind === 'img') prev = '📷 صورة';
   else prev = String(x).slice(0, 60);
-  const o = otherUid();
-  if (o) {
-    await db.ref('inbox/' + S.me + '/' + cid).update({ o: o, x: prev, f: S.me, t: SV.TIMESTAMP });
-    await db.ref('inbox/' + o + '/' + cid).update({ o: S.me, x: prev, f: S.me, t: SV.TIMESTAMP });
+  if (S.curType === 'group') {
+    const mem = S.gMembers || {};
+    for (const uid of Object.keys(mem)) {
+      db.ref('inbox/' + uid + '/' + cid).update({ g: cid, gn: S.gName || 'مجموعة', x: prev, f: S.me, t: SV.TIMESTAMP }).catch(() => {});
+    }
+  } else {
+    const o = otherUid();
+    if (o) {
+      await db.ref('inbox/' + S.me + '/' + cid).update({ o: o, x: prev, f: S.me, t: SV.TIMESTAMP });
+      await db.ref('inbox/' + o + '/' + cid).update({ o: S.me, x: prev, f: S.me, t: SV.TIMESTAMP });
+    }
   }
   scrollBottom();
 }
@@ -799,7 +872,9 @@ function openTools() {
     '<button class="act" data-tool="act"><i>💥</i>أكشن</button>' +
     '<button class="act" data-tool="game"><i>🎮</i>لعبة</button>' +
     '<button class="act" data-tool="secret"><i>🔒</i>رسالة سرية</button>' +
-    '<button class="act" data-tool="cap"><i>⏳</i>رسالة مؤجلة</button></div>');
+    '<button class="act" data-tool="cap"><i>⏳</i>رسالة مؤجلة</button>' +
+    '<button class="act" data-tool="voice"><i>🎤</i>رسالة صوتية</button>' +
+    '<button class="act" data-tool="img"><i>📷</i>صورة</button></div>');
   $('sh-body').addEventListener('click', e => {
     const b = e.target.closest('[data-tool]'); if (!b) return;
     const t = b.dataset.tool;
@@ -809,6 +884,8 @@ function openTools() {
       else if (t === 'act') openActions();
       else if (t === 'game') openGames();
       else if (t === 'cap') openCapsule();
+      else if (t === 'voice') openVoice();
+      else if (t === 'img') pickImage();
       else if (t === 'secret') {
         S.secretMode = true;
         $('c-input').placeholder = 'رسالة سرية: تتشال بعد ما يفتحها...';
@@ -848,6 +925,157 @@ function openProfile() {
       paintMe(); closeSheet(); toast('اتحفظ');
     }
   });
+}
+
+/* ================= voice + photo ================= */
+let rec = null, chunks = [], recStart = 0, recInt = null;
+function openVoice() {
+  openSheet('رسالة صوتية', '<div class="rec-wrap"><button class="rec-btn" id="rec-btn">🎤</button>' +
+    '<div class="rec-time" id="rec-time">0:00</div>' +
+    '<div class="hint" style="text-align:center">دوس على المايك واتكلم، ودوس تاني عشان تبعت</div></div>');
+  const btn = $('rec-btn');
+  btn.addEventListener('click', async () => {
+    if (rec && rec.state === 'recording') {
+      rec.stop(); clearInterval(recInt); btn.classList.remove('on'); btn.textContent = '🎤';
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      chunks = [];
+      const mr = new MediaRecorder(stream);
+      mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.onstop = () => {
+        const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+        const dur = Math.max(1, Math.round((Date.now() - recStart) / 1000));
+        stream.getTracks().forEach(t => t.stop());
+        if (blob.size > 1500000) { toast('الصوت طويل، خليه أقصر'); return; }
+        const fr = new FileReader();
+        fr.onload = async () => {
+          await sendMsg('voice', { d: fr.result, dur: dur });
+          closeSheet();
+          toast('اتبعتت 🎤');
+        };
+        fr.readAsDataURL(blob);
+      };
+      mr.start();
+      rec = mr; recStart = Date.now();
+      btn.classList.add('on'); btn.textContent = '⏹';
+      recInt = setInterval(() => {
+        const el = $('rec-time');
+        if (el) el.textContent = fmtDur(Math.round((Date.now() - recStart) / 1000));
+      }, 300);
+    } catch (e) {
+      toast('المتصفح مش سامح بالمايك');
+    }
+  });
+}
+
+function pickImage() {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.onchange = () => { if (inp.files && inp.files[0]) handleImage(inp.files[0]); };
+  inp.click();
+}
+async function handleImage(file) {
+  if (file.size > 12000000) { toast('الصورة كبيرة أوي'); return; }
+  try {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    const max = 1200;
+    const sc = Math.min(1, max / Math.max(img.width, img.height));
+    const w = Math.round(img.width * sc), h = Math.round(img.height * sc);
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d').drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url);
+    const d = c.toDataURL('image/jpeg', 0.72);
+    await sendMsg('img', { d: d, w: w, h: h });
+    toast('اتبعتت 📷');
+  } catch (e) {
+    toast('مش عارف أقرا الصورة');
+  }
+}
+
+/* ================= groups ================= */
+async function openNewGroup() {
+  const ids = Object.keys(S.unames).filter(u => S.unames[u] !== S.me).slice(0, 60);
+  await Promise.all(ids.map(u => getUser(S.unames[u])));
+  const rows = ids.map(u => {
+    const uid = S.unames[u];
+    const p = S.users[uid] || {};
+    return '<div class="gpick" data-uid="' + uid + '"><div class="avatar">' + esc(p.a || '🙂') + '</div>' +
+      '<div><b>' + esc(p.n || u) + '</b><br><span dir="ltr">@' + esc(u) + '</span></div><div class="tick"></div></div>';
+  }).join('');
+  openSheet('مجموعة جديدة',
+    '<div class="field"><label>اسم المجموعة</label><input class="inp" id="g-name" maxlength="30" placeholder="مثلاً: صحاب الجامعة"></div>' +
+    '<div class="field"><label>اختار الأعضاء</label><div id="g-list">' + (rows || '<div class="hint">مفيش ناس تانية مسجلة لسه</div>') + '</div></div>' +
+    '<button class="btn" id="g-go">اعمل المجموعة</button>');
+  const picked = new Set();
+  $('sh-body').addEventListener('click', e => {
+    const p = e.target.closest('.gpick');
+    if (p) {
+      const uid = p.dataset.uid;
+      if (picked.has(uid)) { picked.delete(uid); p.classList.remove('on'); p.querySelector('.tick').textContent = ''; }
+      else { picked.add(uid); p.classList.add('on'); p.querySelector('.tick').textContent = '✓'; }
+      return;
+    }
+    if (e.target.id === 'g-go') {
+      const name = $('g-name').value.trim();
+      if (!name) { toast('اكتب اسم للمجموعة'); return; }
+      if (!picked.size) { toast('اختار عضو واحد على الأقل'); return; }
+      createGroup(name, Array.from(picked));
+    }
+  });
+}
+
+async function createGroup(name, members) {
+  const gid = db.ref('groups').push().key;
+  const m = {};
+  m[S.me] = true;
+  members.forEach(u => { m[u] = true; });
+  try {
+    await db.ref('groups/' + gid).set({ n: name, o: S.me, m: m, ts: SV.TIMESTAMP });
+  } catch (e) {
+    toast('مش عارف أعمل المجموعة');
+    return;
+  }
+  await db.ref('inbox/' + S.me + '/' + gid).update({ g: gid, gn: name, x: 'اتعملت المجموعة', f: S.me, t: SV.TIMESTAMP });
+  members.forEach(u => {
+    db.ref('inbox/' + u + '/' + gid).update({ g: gid, gn: name, x: 'عزمك على المجموعة', f: S.me, t: SV.TIMESTAMP }).catch(() => {});
+  });
+  closeSheet();
+  openGroup(gid, name, m);
+}
+
+async function openGroup(gid, name, members) {
+  S.curType = 'group'; S.gName = name || 'مجموعة';
+  S.cur = gid;
+  S.gMembers = members || {};
+  if (!members) {
+    try { S.gMembers = (await db.ref('groups/' + gid + '/m').get()).val() || {}; } catch (e) {}
+  }
+  S.msgs = {}; S.reacts = {}; S.lastSender = null;
+  await Promise.all(Object.keys(S.gMembers).map(u => getUser(u)));
+  $('c-name').textContent = S.gName;
+  $('c-av-e').textContent = '👥';
+  $('c-status').textContent = Object.keys(S.gMembers).length + ' أعضاء';
+  $('c-status').className = '';
+  $('c-msgs').innerHTML = '';
+  $('c-banner').classList.add('hidden');
+  show('chat');
+  detachChat();
+  const cid = gid;
+  const mq = db.ref('chats/' + cid + '/m').limitToLast(200);
+  track(mq, 'child_added', snap => { S.msgs[snap.key] = snap.val(); addMsg(snap.key, snap.val()); });
+  track(mq, 'child_changed', snap => { S.msgs[snap.key] = snap.val(); rerenderMsg(snap.key); });
+  track(mq, 'child_removed', snap => { delete S.msgs[snap.key]; const el = document.querySelector('.msg[data-mid="' + snap.key + '"]'); if (el) el.remove(); });
+  const rr = db.ref('chats/' + cid + '/r');
+  track(rr, 'value', s => { S.reacts = s.val() || {}; paintReacts(); });
+  S.lastRead[cid] = Date.now(); saveRead();
+  renderHome('');
+  $('c-input').focus();
 }
 
 /* ================= effects + sound ================= */
