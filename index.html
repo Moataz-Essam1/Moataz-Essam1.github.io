@@ -970,6 +970,20 @@ setInterval(() => {
 }, 1000);
 
 /* ================= boot ================= */
+function handleDeepLink() {
+  const to = new URLSearchParams(location.search).get('to');
+  if (!to) return;
+  const key = to.toLowerCase().replace(/^@/, '');
+  let tries = 0;
+  const go = () => {
+    tries++;
+    const uid = S.unames[key];
+    if (uid && uid !== S.me) { openChat(uid); history.replaceState(null, '', location.pathname); return; }
+    if (!uid && tries < 6) setTimeout(go, 1200);
+  };
+  go();
+}
+
 async function bootForUser(uid) {
   S.me = uid;
   let p = null;
