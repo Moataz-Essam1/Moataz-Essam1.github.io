@@ -87,7 +87,7 @@ input,textarea{font-family:inherit}
 .row:active{background:var(--card)}
 .row .avatar{width:48px;height:48px;font-size:24px}
 .row-mid{flex:1;min-width:0}
-.row-mid b{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-mid b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row-mid p{margin:3px 0 0;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row-end{text-align:left;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
 .row-end time{font-size:11px;color:var(--dim)}
@@ -479,9 +479,10 @@ function renderHome(filter) {
     const unread = (it.v.t || 0) > (S.lastRead[it.cid] || 0) && it.v.f !== S.me;
     html += '<div class="row" data-uid="' + it.v.o + '">' +
       '<div class="avatar">' + esc(pr.a || '🙂') + '</div>' +
-      '<div class="row-mid"><b>' + esc(pr.n || 'مستخدم') + (unread ? ' <span class="dot-new"></span>' : '') + '</b>' +
+      '<div class="row-mid"><b>' + esc(pr.n || 'مستخدم') + '</b>' +
       '<p>' + esc(it.v.x || '') + '</p></div>' +
-      '<div class="row-end"><time>' + relTime(it.v.t) + '</time></div></div>';
+      '<div class="row-end">' + (unread ? '<span class="dot-new"></span>' : '') +
+      '<time>' + relTime(it.v.t) + '</time></div></div>';
   });
   list.innerHTML = html;
 }
