@@ -15,8 +15,9 @@
   --bub-you:#1d1d2e; --glow:0 0 24px rgba(91,140,255,.35);
   --font:"Cairo","Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
 }
-body[data-theme="girl"]{--bg:#14060f;--bg2:#1c0a18;--card:#240d1e;--card2:#2e1026;--line:#3a1430;--acc:#ff5fa8;--acc2:#c86bff;--bub-me:linear-gradient(135deg,#ff3d8b,#b33bff);--glow:0 0 24px rgba(255,95,168,.4)}
-body[data-theme="boy"]{--bg:#050b18;--bg2:#08101f;--card:#0d1728;--card2:#111e33;--line:#1b2b45;--acc:#38bdf8;--acc2:#5b8cff;--bub-me:linear-gradient(135deg,#0ea5e9,#3b5bfd);--glow:0 0 24px rgba(56,189,248,.4)}
+body[data-theme="night"]{--bg:#050b18;--bg2:#08101f;--card:#0d1728;--card2:#111e33;--line:#1b2b45;--acc:#38bdf8;--acc2:#5b8cff;--bub-me:linear-gradient(135deg,#0ea5e9,#3b5bfd);--glow:0 0 24px rgba(56,189,248,.4)}
+body[data-theme="day"]{--bg:#eef2f9;--bg2:#ffffff;--card:#ffffff;--card2:#eef1f8;--line:#dbe2ee;--txt:#131722;--dim:#6b7280;--bub-you:#e9edf6;--bub-me:linear-gradient(135deg,#2f6bff,#6a2ff5);--glow:0 0 18px rgba(47,107,255,.28)}
+body[data-theme="neon"]{--bg:#0a0618;--bg2:#120a26;--card:#1a0f33;--card2:#221244;--line:#331c5e;--acc:#c04dff;--acc2:#00e5ff;--bub-me:linear-gradient(135deg,#ff00c8,#00e5ff);--glow:0 0 26px rgba(192,77,255,.5)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:radial-gradient(120% 90% at 50% -10%,var(--bg2),var(--bg) 60%);color:var(--txt);font-family:var(--font);overflow:hidden}
@@ -47,6 +48,27 @@ input,textarea{font-family:inherit}
 .btn{width:100%;padding:15px;border-radius:16px;background:var(--grad);color:#fff;font-size:16px;font-weight:700;margin-top:6px;box-shadow:var(--glow)}
 .btn:disabled{opacity:.55;box-shadow:none}
 .err{color:#ff6b8a;font-size:12.5px;min-height:16px;text-align:center;margin-top:8px}
+.switch-line{text-align:center;font-size:13px;color:var(--dim);margin-top:14px}
+.switch-line button{color:var(--acc);font-weight:700;font-size:13px}
+.btn-out{background:#2a1a22!important;color:#ff8098!important;box-shadow:none!important;margin-top:10px!important}
+@media (max-width:430px){
+  #onboard{padding:12px}
+  .ob-box{padding:20px 16px;border-radius:22px}
+  .logo b{font-size:23px}
+  .ob-sub{margin-bottom:14px}
+  .av-grid{grid-template-columns:repeat(8,1fr);gap:5px}
+  .av{font-size:17px}
+  .h-top{padding:12px 12px 8px;gap:9px}
+  .search{margin:4px 12px 8px}
+  .list{padding:0 6px 16px}
+  .c-top{padding:10px 10px 8px}
+  .msg{max-width:88%}
+  .bub{font-size:14.5px}
+  .composer{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+  #c-send{width:40px;height:40px}
+  .act-grid{gap:8px}
+  .st-grid{grid-template-columns:repeat(5,1fr)}
+}
 
 /* home */
 #home{padding:0}
@@ -141,37 +163,60 @@ body.shake{animation:shake .6s}
 body.tickle{animation:shake .25s 2}
 </style>
 </head>
-<body data-theme="boy">
+<body data-theme="night">
 <div id="fx"></div>
 
 <!-- ===== onboarding ===== -->
 <section id="onboard" class="screen">
   <div class="ob-box">
     <div class="logo"><span class="dot">💬</span><b>Mezox</b></div>
-    <p class="ob-sub">شات مختلف عن أي شات شفته. اختار اسمك وابدأ.</p>
-    <div class="field">
-      <label>اليوزر بتاعك</label>
-      <input id="ob-user" class="inp" placeholder="mezox" maxlength="16" autocomplete="off" spellcheck="false" dir="ltr">
-      <div class="hint">حروف إنجليزي وأرقام و _ بس. ده اللي صحابك هيدوّروا بيه عليك.</div>
-    </div>
-    <div class="field">
-      <label>اسمك اللي يظهر</label>
-      <input id="ob-name" class="inp" placeholder="اسمك" maxlength="24" autocomplete="off">
-    </div>
-    <div class="field">
-      <label>افتكرتك (الصورة)</label>
-      <div class="av-grid" id="ob-av"></div>
-    </div>
-    <div class="field">
-      <label>لون الشات</label>
-      <div class="chips" id="ob-theme">
-        <button class="chip" data-t="boy">ولادي 💙</button>
-        <button class="chip" data-t="girl">بناتي 💗</button>
-        <button class="chip on" data-t="neutral">عادي 🌙</button>
+    <p class="ob-sub">شات مختلف عن أي شات شفته.</p>
+
+    <div id="ob-signup">
+      <div class="field">
+        <label>اليوزر بتاعك</label>
+        <input id="ob-user" class="inp" placeholder="mezox" maxlength="16" autocomplete="off" spellcheck="false" dir="ltr">
+        <div class="hint">حروف إنجليزي وأرقام و _ بس. ده اللي صحابك هيدوّروا بيه عليك.</div>
       </div>
+      <div class="field">
+        <label>اسمك اللي يظهر</label>
+        <input id="ob-name" class="inp" placeholder="اسمك" maxlength="24" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>الباسورد</label>
+        <input id="ob-pass" class="inp" type="password" placeholder="6 حروف على الأقل" autocomplete="new-password" dir="ltr">
+        <div class="hint">بيتخزن مشفر عند جوجل، مش عندنا.</div>
+      </div>
+      <div class="field">
+        <label>افتكرتك (الصورة)</label>
+        <div class="av-grid" id="ob-av"></div>
+      </div>
+      <div class="field">
+        <label>لوك الشات</label>
+        <div class="chips" id="ob-theme">
+          <button class="chip on" data-t="night">ليلي 🌙</button>
+          <button class="chip" data-t="day">نهاري ☀️</button>
+          <button class="chip" data-t="neon">نيون ✨</button>
+        </div>
+      </div>
+      <button class="btn" id="ob-start">اعمل حساب</button>
+      <div class="err" id="ob-err"></div>
+      <div class="switch-line">عندك حساب؟ <button id="ob-to-login">دخول</button></div>
     </div>
-    <button class="btn" id="ob-start">يلا نبدأ</button>
-    <div class="err" id="ob-err"></div>
+
+    <div id="ob-login" class="hidden">
+      <div class="field">
+        <label>اليوزر</label>
+        <input id="in-user" class="inp" maxlength="16" autocomplete="username" spellcheck="false" dir="ltr">
+      </div>
+      <div class="field">
+        <label>الباسورد</label>
+        <input id="in-pass" class="inp" type="password" autocomplete="current-password" dir="ltr">
+      </div>
+      <button class="btn" id="in-go">دخول</button>
+      <div class="err" id="in-err"></div>
+      <div class="switch-line">لسه معندكش حساب؟ <button id="in-to-signup">اعمل حساب</button></div>
+    </div>
   </div>
 </section>
 
@@ -198,13 +243,7 @@ body.tickle{animation:shake .25s 2}
   <div id="c-banner" class="banner hidden"></div>
   <div id="c-msgs"></div>
   <div class="composer">
-    <div class="tools">
-      <button class="tbtn" id="c-sticker" title="استيكرات">😊</button>
-      <button class="tbtn" id="c-action" title="أكشن">💥</button>
-      <button class="tbtn" id="c-game" title="لعبة">🎮</button>
-      <button class="tbtn" id="c-secret" title="رسالة سرية">🔒</button>
-      <button class="tbtn" id="c-cap" title="رسالة مؤجلة">⏳</button>
-    </div>
+    <button class="tbtn" id="c-tools" title="أدوات">➕</button>
     <textarea id="c-input" rows="1" placeholder="اكتب رسالة..." maxlength="2000"></textarea>
     <button id="c-send">➤</button>
   </div>
@@ -219,22 +258,30 @@ body.tickle{animation:shake .25s 2}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 /* ================= Mezox chat app ================= */
-const DBURL = 'https://mezox-chat-default-rtdb.firebaseio.com';
-firebase.initializeApp({ databaseURL: DBURL });
+const FBCONF = {
+  apiKey: 'AIzaSyDK9tX9BuVrw-VbydWtrsv1RlIkCoW98Jg',
+  authDomain: 'mezox-chat.firebaseapp.com',
+  databaseURL: 'https://mezox-chat-default-rtdb.firebaseio.com',
+  projectId: 'mezox-chat',
+  storageBucket: 'mezox-chat.firebasestorage.app',
+  messagingSenderId: '743978222289',
+  appId: '1:743978222289:web:08cd7cfb0f1a1aec643bf0'
+};
+firebase.initializeApp(FBCONF);
 const db = firebase.database();
+const auth = firebase.auth();
 const SV = firebase.database.ServerValue;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const AVATARS = ['🙂','😎','🦁','🐼','🦊','🐯','👑','🌙','🔥','⚡','🎧','🎮','⚽','🌸','💎','🦄'];
 const MOODS   = ['😀','😍','😴','😤','🥳','😢','🤔','🤯','😌','🔥','💔','🕺'];
-const STICKERS = {
-  girl:  ['💖','👑','🦄','💅','🎀','🌸','✨','💎','🍭','🫧','💐','🩰','🧸','💌','🌷','🥰'],
-  boy:   ['⚽','🏀','🎮','🚗','🔥','💪','🥊','🕹️','🏆','🎧','🏍️','🚀','🎯','🥇','🧢','😎'],
-  fun:   ['😂','😍','😎','🤯','🥳','😴','🤔','😭','🙈','😱','🤝','👏','💀','🫠','🥶','🤡']
-};
+const STICKERS = ['💖','👑','🦄','💅','🎀','🌸','✨','💎','🍭','🫧','💐','🩰','🧸','💌','🌷','🥰',
+  '⚽','🏀','🎮','🚗','🔥','💪','🥊','🕹️','🏆','🎧','🏍️','🚀','🎯','🥇','🧢','😎',
+  '😂','😍','🤯','🥳','😴','🤔','😭','🙈','😱','🤝','👏','💀','🫠','🥶','🤡','👽'];
 const ACTIONS = [
   { id:'bomb',  e:'💥', n:'قنبلة' },
   { id:'rain',  e:'🌧️', n:'مطر' },
@@ -248,7 +295,7 @@ const ACTIONS = [
 ];
 
 const S = {
-  me: null, myName: '', myAv: '🙂', myTheme: 'neutral',
+  me: null, myName: '', myAv: '🙂', myTheme: 'night',
   unames: {}, users: {}, inbox: {},
   cur: null, curUser: null, curRefs: [],
   lastRead: JSON.parse(localStorage.getItem('mx_read') || '{}'),
@@ -282,8 +329,20 @@ function show(scr) {
   ['onboard', 'home', 'chat'].forEach(s => $(s).classList.toggle('hidden', s !== scr));
 }
 
-/* ================= onboarding ================= */
-let obAv = '🙂', obTheme = 'neutral';
+/* ================= auth ================= */
+let obAv = '🙂', obTheme = 'night';
+const emailFor = u => u + '@mezox.me';
+function authErr(e) {
+  const c = (e && e.code) || '';
+  if (c.indexOf('email-already-in-use') >= 0) return 'اليوزر ده محجوز، جرّب غيره';
+  if (c.indexOf('wrong-password') >= 0 || c.indexOf('invalid-credential') >= 0 || c.indexOf('invalid-login') >= 0) return 'الباسورد غلط';
+  if (c.indexOf('user-not-found') >= 0) return 'مفيش حساب باليوزر ده';
+  if (c.indexOf('weak-password') >= 0) return 'الباسورد قصير، 6 حروف على الأقل';
+  if (c.indexOf('too-many-requests') >= 0) return 'محاولات كتير، استنى شوية وجرب';
+  if (c.indexOf('network') >= 0) return 'مشكلة في النت، جرّب تاني';
+  return 'حصلت مشكلة، جرّب تاني';
+}
+
 (function initOnboard() {
   $('ob-av').innerHTML = AVATARS.map((a, i) =>
     '<button class="av' + (i === 0 ? ' on' : '') + '" data-a="' + a + '">' + a + '</button>').join('');
@@ -299,6 +358,15 @@ let obAv = '🙂', obTheme = 'neutral';
     document.body.dataset.theme = obTheme;
   });
   $('ob-start').addEventListener('click', startSignup);
+  $('ob-to-login').addEventListener('click', () => {
+    $('ob-signup').classList.add('hidden'); $('ob-login').classList.remove('hidden');
+    $('in-user').focus();
+  });
+  $('in-to-signup').addEventListener('click', () => {
+    $('ob-login').classList.add('hidden'); $('ob-signup').classList.remove('hidden');
+  });
+  $('in-go').addEventListener('click', doLogin);
+  $('in-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
   $('ob-user').addEventListener('input', e => {
     e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '');
   });
@@ -307,23 +375,44 @@ let obAv = '🙂', obTheme = 'neutral';
 async function startSignup() {
   const u = $('ob-user').value.trim().toLowerCase();
   const n = $('ob-name').value.trim();
+  const p = $('ob-pass').value;
   const err = $('ob-err');
   err.textContent = '';
-  if (!/^[a-z0-9_]{3,16}$/.test(u)) return err.textContent = 'اليوزر لازم 3-16 حرف إنجليزي أو رقم أو _';
-  if (n.length < 2) return err.textContent = 'اكتب اسمك';
-  $('ob-start').disabled = true;
+  if (!/^[a-z0-9_]{3,16}$/.test(u)) { err.textContent = 'اليوزر لازم 3-16 حرف إنجليزي أو رقم أو _'; return; }
+  if (n.length < 2) { err.textContent = 'اكتب اسمك'; return; }
+  if (p.length < 6) { err.textContent = 'الباسورد 6 حروف على الأقل'; return; }
+  const btn = $('ob-start');
+  btn.disabled = true; btn.textContent = 'بنجهز...';
+  let created = null;
   try {
     const snap = await db.ref('unames/' + u).get();
-    if (snap.exists()) { err.textContent = 'اليوزر ده محجوز، جرّب غيره'; $('ob-start').disabled = false; return; }
-    const uid = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    await db.ref('users/' + uid).set({ u: u, n: n, a: obAv, t: obTheme, m: '', ts: SV.TIMESTAMP });
-    await db.ref('unames/' + u).set(uid);
-    localStorage.setItem('mx_uid', uid);
-    S.me = uid; S.myName = n; S.myAv = obAv; S.myTheme = obTheme;
-    boot();
+    if (snap.exists()) { err.textContent = 'اليوزر ده محجوز، جرّب غيره'; return; }
+    const cred = await auth.createUserWithEmailAndPassword(emailFor(u), p);
+    created = cred.user;
+    await db.ref('users/' + created.uid).set({ u: u, n: n, a: obAv, t: obTheme, m: '', ts: SV.TIMESTAMP });
+    await db.ref('unames/' + u).set(created.uid);
   } catch (e) {
-    err.textContent = 'مشكلة في الاتصال: ' + (e.message || e);
-    $('ob-start').disabled = false;
+    err.textContent = authErr(e);
+    if (created) { try { await auth.signOut(); } catch (_) {} }
+  } finally {
+    btn.disabled = false; btn.textContent = 'اعمل حساب';
+  }
+}
+
+async function doLogin() {
+  const u = $('in-user').value.trim().toLowerCase();
+  const p = $('in-pass').value;
+  const err = $('in-err');
+  err.textContent = '';
+  if (!u || !p) { err.textContent = 'اكتب اليوزر والباسورد'; return; }
+  const btn = $('in-go');
+  btn.disabled = true; btn.textContent = 'بندخل...';
+  try {
+    await auth.signInWithEmailAndPassword(emailFor(u), p);
+  } catch (e) {
+    err.textContent = authErr(e);
+  } finally {
+    btn.disabled = false; btn.textContent = 'دخول';
   }
 }
 
@@ -332,10 +421,12 @@ function paintMe() {
   $('h-name').textContent = S.myName;
   $('h-user').textContent = '@' + (S.myUser || '');
   $('h-av-e').textContent = S.myAv;
-  document.body.dataset.theme = S.myTheme || 'neutral';
+  document.body.dataset.theme = S.myTheme || 'night';
 }
 
 function setPresence() {
+  if (S.presOn) return;
+  S.presOn = true;
   const p = db.ref('pres/' + S.me);
   db.ref('.info/connected').on('value', s => {
     if (s.val() !== true) return;
@@ -350,7 +441,7 @@ function setPresence() {
 async function getUser(uid) {
   if (S.users[uid]) return S.users[uid];
   const s = await db.ref('users/' + uid).get();
-  const v = s.val() || { u: '?', n: 'مستخدم', a: '🙂', t: 'neutral' };
+  const v = s.val() || { u: '?', n: 'مستخدم', a: '🙂', t: 'night' };
   S.users[uid] = v;
   return v;
 }
@@ -396,6 +487,8 @@ function renderHome(filter) {
 }
 
 async function loadHome() {
+  if (S.homeLoaded) return;
+  S.homeLoaded = true;
   Object.keys(S.inbox).forEach(async cid => {
     const o = S.inbox[cid].o; if (o) await getUser(o);
   });
@@ -623,16 +716,11 @@ function closeSheet() { $('sheet').classList.add('hidden'); }
 $('sh-close').addEventListener('click', closeSheet);
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
 
-function openStickers(pack) {
-  pack = pack || 'fun';
-  const html = '<div class="packs">' +
-    ['girl', 'boy', 'fun'].map(p => '<button class="chip' + (p === pack ? ' on' : '') + '" data-p="' + p + '">' +
-      (p === 'girl' ? 'بناتي 💗' : p === 'boy' ? 'ولادي 💙' : 'مسلي 😜') + '</button>').join('') + '</div>' +
-    '<div class="st-grid">' + STICKERS[pack].map(e => '<button class="st" data-e="' + e + '">' + e + '</button>').join('') + '</div>';
+function openStickers() {
+  const html = '<div class="st-grid">' +
+    STICKERS.map(e => '<button class="st" data-e="' + e + '">' + e + '</button>').join('') + '</div>';
   openSheet('استيكرات', html);
   $('sh-body').addEventListener('click', e => {
-    const p = e.target.closest('[data-p]');
-    if (p) { openStickers(p.dataset.p); return; }
     const s = e.target.closest('.st');
     if (s) { sendMsg('st', s.dataset.e); closeSheet(); }
   });
@@ -683,22 +771,54 @@ function openCapsule() {
   });
 }
 
+function openTools() {
+  openSheet('أدوات', '<div class="act-grid">' +
+    '<button class="act" data-tool="st"><i>😊</i>استيكرات</button>' +
+    '<button class="act" data-tool="act"><i>💥</i>أكشن</button>' +
+    '<button class="act" data-tool="game"><i>🎮</i>لعبة</button>' +
+    '<button class="act" data-tool="secret"><i>🔒</i>رسالة سرية</button>' +
+    '<button class="act" data-tool="cap"><i>⏳</i>رسالة مؤجلة</button></div>');
+  $('sh-body').addEventListener('click', e => {
+    const b = e.target.closest('[data-tool]'); if (!b) return;
+    const t = b.dataset.tool;
+    closeSheet();
+    setTimeout(() => {
+      if (t === 'st') openStickers();
+      else if (t === 'act') openActions();
+      else if (t === 'game') openGames();
+      else if (t === 'cap') openCapsule();
+      else if (t === 'secret') {
+        S.secretMode = true;
+        $('c-input').placeholder = 'رسالة سرية: تتشال بعد ما يفتحها...';
+        toast('الرسالة الجاية سرية 🔒');
+        $('c-input').focus();
+      }
+    }, 180);
+  });
+}
+
 function openProfile() {
   openSheet('بروفايلك', '<div class="field"><label>اسمك</label><input class="inp" id="pf-name" value="' + esc(S.myName) + '" maxlength="24"></div>' +
     '<div class="field"><label>افتكرتك</label><div class="av-grid" id="pf-av">' +
     AVATARS.map(a => '<button class="av' + (a === S.myAv ? ' on' : '') + '" data-a="' + a + '">' + a + '</button>').join('') + '</div></div>' +
     '<div class="field"><label>مزاجك (بيظهر جوه الشات)</label><div class="av-grid" id="pf-mood">' +
     MOODS.map(m => '<button class="av" data-m="' + m + '">' + m + '</button>').join('') + '</div></div>' +
-    '<div class="field"><label>لون الشات</label><div class="chips" id="pf-theme">' +
-    [['boy', 'ولادي 💙'], ['girl', 'بناتي 💗'], ['neutral', 'عادي 🌙']].map(([t, n]) =>
+    '<div class="field"><label>لوك الشات</label><div class="chips" id="pf-theme">' +
+    [['night', 'ليلي 🌙'], ['day', 'نهاري ☀️'], ['neon', 'نيون ✨']].map(([t, n]) =>
       '<button class="chip' + (t === S.myTheme ? ' on' : '') + '" data-t="' + t + '">' + n + '</button>').join('') + '</div></div>' +
-    '<button class="btn" id="pf-save">حفظ</button>');
+    '<button class="btn" id="pf-save">حفظ</button>' +
+    '<button class="btn btn-out" id="pf-out">خروج من الحساب</button>');
   let av = S.myAv, mood = '', theme = S.myTheme;
   $('sh-body').addEventListener('click', e => {
     const a = e.target.closest('#pf-av .av'), m = e.target.closest('#pf-mood .av'), t = e.target.closest('#pf-theme .chip');
     if (a) { document.querySelectorAll('#pf-av .av').forEach(x => x.classList.remove('on')); a.classList.add('on'); av = a.dataset.a; }
     if (m) { document.querySelectorAll('#pf-mood .av').forEach(x => x.classList.remove('on')); m.classList.add('on'); mood = m.dataset.m; }
     if (t) { document.querySelectorAll('#pf-theme .chip').forEach(x => x.classList.remove('on')); t.classList.add('on'); theme = t.dataset.t; }
+    if (e.target.id === 'pf-out') {
+      closeSheet();
+      auth.signOut().then(() => location.reload());
+      return;
+    }
     if (e.target.id === 'pf-save') {
       const n = $('pf-name').value.trim() || S.myName;
       db.ref('users/' + S.me).update({ n: n, a: av, m: mood, t: theme });
@@ -793,18 +913,10 @@ function doSend() {
   if (!txt) return;
   sendMsg(S.secretMode ? 'secret' : 'text', txt);
   el.value = ''; el.style.height = 'auto';
-  if (S.secretMode) { S.secretMode = false; $('c-secret').classList.remove('on'); }
+  if (S.secretMode) { S.secretMode = false; $('c-input').placeholder = 'اكتب رسالة...'; }
 }
 (function bindComposer() {
-  $('c-sticker').onclick = () => openStickers();
-  $('c-action').onclick = openActions;
-  $('c-game').onclick = openGames;
-  $('c-cap').onclick = openCapsule;
-  $('c-secret').onclick = () => {
-    S.secretMode = !S.secretMode;
-    $('c-secret').classList.toggle('on', S.secretMode);
-    $('c-input').placeholder = S.secretMode ? 'رسالة سرية: تتشال بعد ما يفتحها...' : 'اكتب رسالة...';
-  };
+  $('c-tools').onclick = openTools;
   $('c-send').onclick = doSend;
   $('c-input').addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doSend(); }
@@ -836,38 +948,38 @@ setInterval(() => {
 }, 1000);
 
 /* ================= boot ================= */
-async function boot() {
-  const uid = localStorage.getItem('mx_uid');
-  if (!uid) { show('onboard'); return; }
+async function bootForUser(uid) {
   S.me = uid;
-  try {
-    const snap = await db.ref('users/' + uid).get();
-    const p = snap.val();
-    if (!p) { localStorage.removeItem('mx_uid'); S.me = null; show('onboard'); return; }
-    S.myName = p.n || p.u; S.myAv = p.a || '🙂'; S.myTheme = p.t || 'neutral';
-    S.myUser = p.u; S.users[uid] = p;
-  } catch (e) {
-    show('onboard'); return;
+  let p = null;
+  try { p = (await db.ref('users/' + uid).get()).val(); } catch (e) { p = null; }
+  if (!p) {
+    try { await auth.signOut(); } catch (e) {}
+    $('ob-err').textContent = 'الحساب مش مكتمل. اعمل حساب جديد.';
+    show('onboard');
+    return;
   }
+  S.myName = p.n || p.u;
+  S.myAv = p.a || '🙂';
+  S.myTheme = ['night', 'day', 'neon'].includes(p.t) ? p.t : 'night';
+  S.myUser = p.u;
+  S.users[uid] = p;
   paintMe();
   setPresence();
   await loadHome();
   show('home');
   handleDeepLink();
 }
-function handleDeepLink() {
-  const to = new URLSearchParams(location.search).get('to');
-  if (!to) return;
-  const key = to.toLowerCase().replace(/^@/, '');
-  let tries = 0;
-  const go = () => {
-    tries++;
-    const uid = S.unames[key];
-    if (uid && uid !== S.me) { openChat(uid); history.replaceState(null, '', location.pathname); return; }
-    if (!uid && tries < 6) setTimeout(go, 1200);
-  };
-  go();
-}
+
+auth.onAuthStateChanged(user => {
+  if (!user) {
+    S.me = null; S.cur = null;
+    try { detachChat(); } catch (e) {}
+    show('onboard');
+    return;
+  }
+  bootForUser(user.uid);
+});
+
 window.addEventListener('error', e => { console.log('MXERR', e.message); });
 
 boot();
