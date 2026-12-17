@@ -372,6 +372,16 @@ function authErr(e) {
   });
 })();
 
+async function withRetry(fn, tries) {
+  let last;
+  const n = tries || 6;
+  for (let i = 0; i < n; i++) {
+    try { return await fn(); }
+    catch (e) { last = e; await new Promise(r => setTimeout(r, 300 + i * 350)); }
+  }
+  throw last;
+}
+
 async function startSignup() {
   const u = $('ob-user').value.trim().toLowerCase();
   const n = $('ob-name').value.trim();
@@ -387,10 +397,17 @@ async function startSignup() {
   try {
     const snap = await db.ref('unames/' + u).get();
     if (snap.exists()) { err.textContent = 'اليوزر ده محجوز، جرّب غيره'; return; }
-    const cred = await auth.createUserWithEmailAndPassword(emailFor(u), p);
+    let cred;
+    try {
+      cred = await auth.createUserWithEmailAndPassword(emailFor(u), p);
+    } catch (e0) {
+      if (((e0 && e0.code) || '').indexOf('email-already-in-use') < 0) throw e0;
+      cred = await auth.signInWithEmailAndPassword(emailFor(u), p);
+    }
     created = cred.user;
-    await db.ref('users/' + created.uid).set({ u: u, n: n, a: obAv, t: obTheme, m: '', ts: SV.TIMESTAMP });
-    await db.ref('unames/' + u).set(created.uid);
+    try { await created.getIdToken(true); } catch (_) {}
+    await withRetry(() => db.ref('users/' + created.uid).set({ u: u, n: n, a: obAv, t: obTheme, m: '', ts: SV.TIMESTAMP }));
+    await withRetry(() => db.ref('unames/' + u).set(created.uid));
   } catch (e) {
     err.textContent = authErr(e);
     if (created) { try { await auth.signOut(); } catch (_) {} }
@@ -983,7 +1000,6 @@ auth.onAuthStateChanged(user => {
 
 window.addEventListener('error', e => { console.log('MXERR', e.message); });
 
-boot();
 </script>
 </body>
 </html>
