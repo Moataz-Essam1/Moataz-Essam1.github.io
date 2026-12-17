@@ -395,8 +395,6 @@ async function startSignup() {
   btn.disabled = true; btn.textContent = 'بنجهز...';
   let created = null;
   try {
-    const snap = await db.ref('unames/' + u).get();
-    if (snap.exists()) { err.textContent = 'اليوزر ده محجوز، جرّب غيره'; return; }
     let cred;
     try {
       cred = await auth.createUserWithEmailAndPassword(emailFor(u), p);
@@ -406,6 +404,12 @@ async function startSignup() {
     }
     created = cred.user;
     try { await created.getIdToken(true); } catch (_) {}
+    const un2 = await db.ref('unames/' + u).get();
+    const owner2 = un2.val();
+    if (owner2 && owner2 !== created.uid) {
+      const op2 = await db.ref('users/' + owner2).get().catch(() => null);
+      if (!op2 || op2.exists()) { err.textContent = 'اليوزر ده محجوز، جرّب غيره'; await auth.signOut(); return; }
+    }
     await withRetry(() => db.ref('users/' + created.uid).set({ u: u, n: n, a: obAv, t: obTheme, m: '', ts: SV.TIMESTAMP }));
     await withRetry(() => db.ref('unames/' + u).set(created.uid));
   } catch (e) {
@@ -969,7 +973,10 @@ setInterval(() => {
 async function bootForUser(uid) {
   S.me = uid;
   let p = null;
-  try { p = (await db.ref('users/' + uid).get()).val(); } catch (e) { p = null; }
+  for (let i = 0; i < 4 && !p; i++) {
+    try { p = (await db.ref('users/' + uid).get()).val(); } catch (e) { p = null; }
+    if (!p) await new Promise(r => setTimeout(r, 500));
+  }
   if (!p) {
     try { await auth.signOut(); } catch (e) {}
     $('ob-err').textContent = 'الحساب مش مكتمل. اعمل حساب جديد.';
