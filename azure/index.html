@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azure — لوحة الحالة</title>
+<style>
+:root{--bg:#0b0f17;--panel:#121a26;--line:#1f2b3a;--ink:#eef2f8;--body:#c3ccd9;--muted:#8794a6;--ok:#34d399;--warn:#fbbf24;--accent:#38bdf8;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:22px 16px 60px}
+a{color:var(--accent);text-decoration:none}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px}
+h1{margin:0;font-size:1.2rem}
+h1 small{display:block;font-size:.8rem;color:var(--muted);font-weight:400}
+.chip{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;padding:5px 10px;border-radius:999px;border:1px solid #3a2f14;background:#241d0c;color:var(--warn)}
+h2{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:30px 0 10px;font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel+.panel{margin-top:12px}
+.big{font-size:clamp(1.9rem,8vw,2.4rem);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.big span{font-size:.9rem;color:var(--muted)}
+.meta{font-size:.82rem;color:var(--muted);margin:8px 0 0}
+ul.sub{display:flex;flex-wrap:wrap;gap:6px 26px;list-style:none;margin:12px 0 0;padding:0;font-size:.9rem;color:var(--body)}
+ul.sub b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+code,kbd{font-family:var(--mono);font-size:.82rem;background:#0f1620;border:1px solid var(--line);border-radius:6px;padding:1px 5px;display:inline-block;direction:ltr}
+ol{padding-inline-start:20px;margin:10px 0 0;font-size:.92rem;color:var(--body)}
+ol li{margin-bottom:8px}
+.empty{border:1px dashed #2b3a4d;border-radius:12px;padding:16px;text-align:center;color:var(--muted);font-size:.9rem}
+.note{border-inline-start:3px solid var(--warn);padding:10px 12px;background:#1a1710;border-radius:8px;font-size:.85rem;color:var(--body);margin-top:12px}
+footer{margin-top:34px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Azure — لوحة الحالة<small>الاشتراك: Azure for Students</small></h1>
+  <span class="chip">Snapshot · 18 ديسمبر 2026 · 5:07 م</span>
+</header>
+
+<h2>الرصيد</h2>
+<div class="panel">
+  <div class="big">$100.00 <span>من $100.00 متاحين</span></div>
+  <ul class="sub">
+    <li>الأيام المتبقية: <b>363 يوم</b></li>
+    <li>ينتهي: <b>16 ديسمبر 2027</b></li>
+    <li>مصروف ديسمبر: <b>$0.02</b></li>
+  </ul>
+  <p class="meta">قرأتها من بوابة Azure على حسابه (2303025@student.eelu.edu.eg) الساعة 5:07 م بتوقيت القاهرة يوم 18 ديسمبر 2026.</p>
+</div>
+
+<h2>السيرفرات</h2>
+<div class="panel">
+  <div class="empty"><strong style="display:block;color:#c3ccd9;margin-bottom:4px">مفيش سيرفرات (VMs) على الاشتراك</strong>5 موارد موجودة، كلها في rg-2303025-2345 / Germany West Central</div>
+  <table>
+    <thead><tr><th>الاسم</th><th>النوع</th><th>المنطقة</th></tr></thead>
+    <tbody>
+      <tr><td>2303025-9409-resource</td><td>Foundry</td><td>Germany West Central</td></tr>
+      <tr><td>2303025-9409-resource-appinsights</td><td>Application Insights</td><td>Germany West Central</td></tr>
+      <tr><td>2303025-9409-resource-logs</td><td>Log Analytics workspace</td><td>Germany West Central</td></tr>
+      <tr><td>2303025-9409</td><td>Foundry project</td><td>Germany West Central</td></tr>
+      <tr><td>Application Insights Smart Detection</td><td>Action group</td><td>Global</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>إزاي تعمل سيرفر وتوصل بيه</h2>
+<div class="panel">
+  <ol>
+    <li>من البوابة: <b>Create a resource → Virtual machine</b>. اختار <code>B1s</code> — ده الحجم اللي ليه 750 ساعة مجانية في الشهر على حساب الطالب.</li>
+    <li>اختار <b>Ubuntu</b> و <b>SSH public key</b>، ونزّل المفتاح الخاص (private key) على جهازك. من غيره مش هتقدر تدخل.</li>
+    <li>بعد ما الجهاز يقوم، هات الـ <b>Public IP</b> من صفحة الـ VM واتصل:</li>
+  </ol>
+  <p style="margin:10px 0 0"><code>ssh -i mezox-key.pem azureuser@&lt;PUBLIC_IP&gt;</code></p>
+  <p class="meta">بدون مفتاح SSH: استخدم <b>Cloud Shell</b> من البوابة أو <b>Bastion</b> من صفحة الـ VM، وده بيدخلك من المتصفح مباشرة.</p>
+  <p class="meta">خلي بالك: لو سبت الجهاز شغال 24 ساعة، الـ 750 ساعة بتخلص في شهر تقريباً، وبعدها بيتحسب من الرصيد. قفله وقت ما تخلص (<b>Stop / Deallocate</b>).</p>
+</div>
+
+<div class="note">الأرقام دي آخر قراءة من البوابة، مش live. أي حاجة بتتغير في Azure مش هتظهر هنا لحد ما تتحدث يدوي. رصيد الطالب ثابت تقريباً، لكن السيرفرات لأ.</div>
+
+<footer>اشتراك Azure for Students · 3e4bd3e6-ddf3-498d-a9f9-f4e663f05142 · <a href="https://mezox.me">mezox.me</a></footer>
+</div>
+</body>
+</html>
