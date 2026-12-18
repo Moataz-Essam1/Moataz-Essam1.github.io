@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azure dashboard — Moataz</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0f17">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230ea5e9'/%3E%3Ctext x='32' y='44' font-family='system-ui,sans-serif' font-size='28' font-weight='600' fill='%23fff' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b0f17; --panel:#121a26; --panel2:#0f1620; --line:#1f2b3a;
+  --ink:#eef2f8; --body:#c3ccd9; --muted:#8794a6;
+  --ok:#34d399; --warn:#fbbf24; --bad:#f87171; --accent:#38bdf8;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:22px 16px 60px}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(56,189,248,.3)}
+a:hover{border-bottom-color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;
+  padding-bottom:14px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:1.25rem;letter-spacing:-.01em}
+h1 small{display:block;font-size:.8125rem;font-weight:400;color:var(--muted);letter-spacing:0}
+.chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:.6875rem;
+  text-transform:uppercase;letter-spacing:.08em;padding:5px 10px;border-radius:999px;
+  border:1px solid #3a2f14;background:#241d0c;color:var(--warn)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+h2{font-size:.75rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);
+  font-weight:600;margin:34px 0 12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel + .panel{margin-top:12px}
+.credit{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
+.credit .big{font-size:clamp(2rem,9vw,2.6rem);line-height:1;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums}
+.credit .big span{font-size:.9rem;color:var(--muted);letter-spacing:0}
+.meta{font-size:.8125rem;color:var(--muted);margin:8px 0 0}
+.meta b{color:var(--body);font-weight:600}
+.sub{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:.875rem;color:var(--body);margin:0;padding:0;list-style:none}
+.sub li b{color:var(--ink);font-weight:600}
+.empty{border:1px dashed #2b3a4d;border-radius:12px;padding:18px;text-align:center;color:var(--muted);
+  font-size:.9375rem;background:var(--panel2)}
+.empty strong{display:block;color:var(--body);margin-bottom:4px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:.9375rem}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.6875rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.mono,code,kbd{font-family:var(--mono);font-size:.8125rem}
+.state{display:inline-flex;align-items:center;gap:6px;font-size:.75rem}
+.state .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.state.running .dot{background:var(--ok)}
+.state.stopped .dot{background:var(--bad)}
+.state.deallocated .dot{background:var(--muted)}
+.btn{font:inherit;font-size:.875rem;padding:8px 14px;border-radius:9px;border:1px solid var(--line);
+  background:#182432;color:var(--ink);cursor:pointer}
+.btn:hover{background:#1d2b3c}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--muted)}
+.steps{margin:0;padding-left:1.2em;color:var(--body);font-size:.9375rem}
+.steps li{margin:0 0 8px}
+pre{margin:10px 0 0;padding:12px;background:#0a1119;border:1px solid var(--line);border-radius:10px;
+  overflow-x:auto;font-family:var(--mono);font-size:.8125rem;color:#d5e2f0}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-size:.875rem;color:var(--body);font-weight:600}
+details p,details ul{font-size:.875rem;color:var(--body)}
+.banner{border-radius:10px;padding:12px 14px;font-size:.875rem;margin:0 0 12px;
+  border:1px solid #4a2b2b;background:#241414;color:#ffd9d9}
+.banner.ok{border-color:#1d4034;background:#0f231d;color:#c9f3e3}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8125rem;color:var(--muted);margin:10px 0 0}
+.foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.8125rem}
+@media(min-width:640px){
+  .wrap{padding:34px 24px 72px}
+  h1{font-size:1.4rem}
+  .panel{padding:20px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="top">
+    <h1>Azure dashboard
+      <small id="who">Credits, servers and how to connect</small>
+    </h1>
+    <div>
+      <span class="chip" id="status-chip"><span class="dot"></span><span id="status-text">Not connected</span></span>
+      <button class="btn ghost" id="refresh" type="button" disabled title="Connect the endpoint first">Refresh</button>
+    </div>
+  </header>
+
+  <div id="banner-slot" aria-live="polite"></div>
+
+  <h2 id="credit-h">Credit</h2>
+  <section class="panel" aria-labelledby="credit-h">
+    <div class="credit">
+      <div>
+        <div class="big" id="credit-value">—</div>
+        <p class="meta" id="credit-label">Remaining credit</p>
+      </div>
+      <ul class="sub">
+        <li><b id="credit-spent">—</b> <span>spent</span></li>
+        <li><b id="credit-asof">—</b> <span>as of</span></li>
+        <li><b id="credit-period">—</b> <span>period ends</span></li>
+      </ul>
+    </div>
+    <p class="meta" id="credit-note">No data source connected. Nothing on this page is estimated or simulated.</p>
+  </section>
+
+  <h2 id="servers-h">Servers</h2>
+  <section class="panel" aria-labelledby="servers-h">
+    <div id="servers-slot">
+      <div class="empty">
+        <strong>No servers listed yet</strong>
+        This list fills from the dashboard API. Until that endpoint exists and is configured,
+        the page stays empty rather than showing placeholder numbers.
+      </div>
+    </div>
+  </section>
+
+  <h2 id="connect-h">How to connect</h2>
+  <section class="panel" aria-labelledby="connect-h">
+    <p class="meta" style="margin-top:0">Two ways to reach a VM: through the portal, or from a terminal over SSH.</p>
+    <ol class="steps">
+      <li><b>Portal:</b> Azure Portal → Virtual machines → pick the VM → <i>Connect</i> → <i>SSH</i>. The
+        portal shows the exact command with the username and IP filled in, and lets you download the
+        private key.</li>
+      <li><b>Terminal:</b> with the key file on your machine, run the SSH command below.
+        On Windows, PowerShell and Windows Terminal both have <code>ssh</code> built in.</li>
+      <li><b>Key permissions:</b> if SSH refuses the key, <code>chmod 600</code> the key file on
+        macOS/Linux. On Windows, the key needs to be readable only by your account.</li>
+      <li><b>No public IP?</b> A VM behind a private network is reached with Azure Bastion from the
+        portal instead of SSH.</li>
+    </ol>
+    <div id="ssh-slot">
+      <pre id="ssh-template">ssh -i &lt;path-to-key&gt; &lt;user&gt;@&lt;server-ip&gt;</pre>
+      <p class="meta">This is the shape of the command. The real one, with your username and IP, appears
+        here once the servers list is connected.</p>
+    </div>
+  </section>
+
+  <h2 id="setup-h">What this page needs to go live</h2>
+  <section class="panel" aria-labelledby="setup-h">
+    <p class="meta" style="margin-top:0">This is a static page. It holds no Azure credentials and never
+      calls Azure itself. It reads one JSON document from a small endpoint we run, and that endpoint is
+      the only thing that touches Azure.</p>
+    <ol class="steps">
+      <li><b>An endpoint URL</b>, for example <code>https://api.mezox.me/azure/summary</code>, allowed
+        to be called from <code>https://mezox.me</code> (CORS).</li>
+      <li><b>A backend on a small VM</b> that authenticates to Azure with an app registration
+        (tenant ID, client ID, client secret) holding read-only roles: <i>Reader</i> for the servers and
+        <i>Cost Management Reader</i> for the spend.</li>
+      <li><b>The subscription ID</b>, and the type of subscription (students, pay-as-you-go,
+        sponsorship), because the credit figure comes from a different place in each.</li>
+      <li><b>Caching</b>: cost queries are throttled by Azure, so the backend should cache for
+        15–30 minutes rather than query on every page load.</li>
+    </ol>
+    <details>
+      <summary>The JSON contract the page expects</summary>
+      <pre>{
+  "generatedAt": "2026-12-18T15:04:00Z",
+  "subscription": { "name": "Azure for Students", "id": "00000000-0000-0000-0000-000000000000" },
+  "credit": {
+    "remaining": 87.42,
+    "spent": 12.58,
+    "currency": "USD",
+    "asOf": "2026-12-18",
+    "periodEnd": "2027-01-01",
+    "source": "consumption balances"
+  },
+  "servers": [
+    {
+      "name": "vm-demo",
+      "region": "westeurope",
+      "size": "Standard_B1s",
+      "powerState": "running",
+      "publicIp": "20.0.0.0",
+      "ssh": { "user": "azureuser", "port": 22 }
+    }
+  ],
+  "notes": ["optional line shown under the numbers"]
+}</pre>
+      <p>Missing fields are shown as a dash, never guessed. A failed request shows an error banner and
+        leaves the last good numbers alone.</p>
+    </details>
+  </section>
+
+  <footer class="foot">
+    <p>Static page, no framework, no credentials in the browser. Numbers appear only when the
+      dashboard API answers.</p>
+  </footer>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // The one thing to set when the backend exists. Leave empty until then:
+  // nothing is fetched while this is blank, and no numbers are invented.
+  var CONFIG = {
+    endpoint: "",
+    timeoutMs: 12000
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var chip = $("status-chip"), statusText = $("status-text"), refreshBtn = $("refresh");
+  var bannerSlot = $("banner-slot");
+
+  function setStatus(text, kind) {
+    statusText.textContent = text;
+    chip.style.color = kind === "ok" ? "var(--ok)" : kind === "bad" ? "var(--bad)" : "var(--warn)";
+    chip.style.borderColor = kind === "ok" ? "#1d4034" : kind === "bad" ? "#4a2b2b" : "#3a2f14";
+    chip.style.background = kind === "ok" ? "#0f231d" : kind === "bad" ? "#241414" : "#241d0c";
+  }
+
+  function showBanner(message, kind) {
+    bannerSlot.innerHTML = "";
+    if (!message) return;
+    var div = document.createElement("div");
+    div.className = "banner" + (kind === "ok" ? " ok" : "");
+    div.textContent = message;
+    bannerSlot.appendChild(div);
+  }
+
+  function money(value, currency) {
+    if (typeof value !== "number" || !isFinite(value)) return "—";
+    var cur = typeof currency === "string" && currency ? currency : "USD";
+    try {
+      return new Intl.NumberFormat(undefined, {
+        style: "currency", currency: cur, maximumFractionDigits: 2
+      }).format(value);
+    } catch (e) {
+      return value.toFixed(2) + " " + cur;
+    }
+  }
+
+  function dash(value) {
+    if (value === null || value === undefined || value === "") return "—";
+    return String(value);
+  }
+
+  function powerClass(state) {
+    var s = String(state || "").toLowerCase();
+    if (s.indexOf("running") === 0) return "running";
+    if (s.indexOf("stopped") === 0) return "stopped";
+    if (s.indexOf("dealloc") === 0) return "deallocated";
+    return "";
+  }
+
+  function renderCredit(credit) {
+    credit = credit || {};
+    $("credit-value").textContent = money(credit.remaining, credit.currency);
+    $("credit-spent").textContent = money(credit.spent, credit.currency);
+    $("credit-asof").textContent = dash(credit.asOf);
+    $("credit-period").textContent = dash(credit.periodEnd);
+    var note = $("credit-note");
+    if (typeof credit.remaining === "number") {
+      note.textContent = "Source: " + dash(credit.source) +
+        ". Values come from the dashboard API, not from this page.";
+    } else {
+      note.textContent = "The API answered without a credit figure. Nothing is estimated here.";
+    }
+  }
+
+  function renderServers(servers) {
+    var slot = $("servers-slot");
+    slot.innerHTML = "";
+    if (!Array.isArray(servers) || servers.length === 0) {
+      var empty = document.createElement("div");
+      empty.className = "empty";
+      empty.innerHTML = "<strong>No servers in this subscription</strong>" +
+        "The API answered and returned an empty list.";
+      slot.appendChild(empty);
+      return;
+    }
+    var table = document.createElement("table");
+    var thead = document.createElement("thead");
+    thead.innerHTML = "<tr><th>Server</th><th>State</th><th>Size</th><th>Public IP</th></tr>";
+    table.appendChild(thead);
+    var tbody = document.createElement("tbody");
+    servers.forEach(function (s) {
+      var tr = document.createElement("tr");
+      var nameTd = document.createElement("td");
+      nameTd.textContent = dash(s.name);
+      var region = document.createElement("div");
+      region.className = "meta";
+      region.textContent = dash(s.region);
+      nameTd.appendChild(region);
+
+      var stateTd = document.createElement("td");
+      var span = document.createElement("span");
+      span.className = "state " + powerClass(s.powerState);
+      var dot = document.createElement("span");
+      dot.className = "dot";
+      span.appendChild(dot);
+      span.appendChild(document.createTextNode(dash(s.powerState)));
+      stateTd.appendChild(span);
+
+      var sizeTd = document.createElement("td");
+      sizeTd.className = "mono";
+      sizeTd.textContent = dash(s.size);
+
+      var ipTd = document.createElement("td");
+      ipTd.className = "mono";
+      ipTd.textContent = dash(s.publicIp);
+
+      tr.appendChild(nameTd); tr.appendChild(stateTd); tr.appendChild(sizeTd); tr.appendChild(ipTd);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    slot.appendChild(table);
+
+    var withIp = servers.filter(function (s) { return s && s.publicIp; });
+    if (withIp.length) {
+      var pre = document.createElement("pre");
+      pre.textContent = withIp.map(function (s) {
+        var user = (s.ssh && s.ssh.user) ? s.ssh.user : "&lt;user&gt;";
+        var port = (s.ssh && s.ssh.port) ? String(s.ssh.port) : "22";
+        return "ssh -i <path-to-key> " + user + "@" + s.publicIp + (port === "22" ? "" : " -p " + port);
+      }).join("\n");
+      $("ssh-slot").innerHTML = "";
+      $("ssh-slot").appendChild(pre);
+      var hint = document.createElement("p");
+      hint.className = "meta";
+      hint.textContent = "Copy the line for the server you want, then replace <path-to-key> with the key file.";
+      $("ssh-slot").appendChild(hint);
+    }
+  }
+
+  function renderNotes(notes) {
+    if (!Array.isArray(notes) || notes.length === 0) return;
+    showBanner(notes.join(" · "), "ok");
+  }
+
+  function apply(data) {
+    if (!data || typeof data !== "object") throw new Error("Unexpected response shape");
+    renderCredit(data.credit);
+    renderServers(data.servers);
+    renderNotes(data.notes);
+    if (data.subscription && data.subscription.name) {
+      $("who").textContent = data.subscription.name +
+        (data.subscription.id ? " · " + data.subscription.id : "");
+    }
+    var when = data.generatedAt ? new Date(data.generatedAt) : null;
+    setStatus(when && !isNaN(when) ? "Updated " + when.toLocaleTimeString() : "Connected", "ok");
+  }
+
+  function load() {
+    if (!CONFIG.endpoint) {
+      setStatus("Not connected", "warn");
+      return;
+    }
+    setStatus("Loading…", "warn");
+    refreshBtn.disabled = true;
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, CONFIG.timeoutMs);
+    fetch(CONFIG.endpoint, { signal: controller.signal, headers: { "Accept": "application/json" } })
+      .then(function (res) {
+        if (!res.ok) throw new Error("Endpoint answered " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        apply(data);
+        showBanner("", "");
+      })
+      .catch(function (err) {
+        setStatus("Endpoint error", "bad");
+        showBanner("Could not read the dashboard API: " + (err && err.message ? err.message : "unknown error") +
+          ". The numbers below are the last ones this page had, not live values.", "bad");
+      })
+      .then(function () {
+        clearTimeout(timer);
+        refreshBtn.disabled = false;
+      });
+  }
+
+  refreshBtn.addEventListener("click", load);
+
+  if (!CONFIG.endpoint) {
+    setStatus("Not connected", "warn");
+  } else {
+    load();
+  }
+})();
+</script>
+</body>
+</html>
